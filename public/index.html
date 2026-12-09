@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Document Links</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 760px;
+            margin: 48px auto;
+            padding: 0 20px;
+            color: #172033;
+        }
+
+        h1 {
+            font-size: 26px;
+        }
+
+        li {
+            margin: 14px 0;
+            overflow-wrap: anywhere;
+        }
+
+        a {
+            color: #1558a6;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Document Destination Links</h1>
+
+    <p>
+        Select a clearly labeled destination link
+        to open the corresponding website.
+    </p>
+
+    <ul id="links">
+        <li>Loading links...</li>
+    </ul>
+
+    <script>
+        fetch("/api/links")
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Unable to load links");
+                }
+
+                return response.json();
+            })
+            .then(items => {
+
+                const list = document.getElementById("links");
+
+                list.replaceChildren();
+
+                if (!items.length) {
+                    list.textContent =
+                        "No destination links are configured.";
+                    return;
+                }
+
+                for (const item of items) {
+
+                    const li = document.createElement("li");
+
+                    const a = document.createElement("a");
+
+                    a.href =
+                        "/api/redirect?id=" +
+                        encodeURIComponent(item.id);
+
+                    a.textContent =
+                        item.id + " — " + item.url;
+
+                    li.appendChild(a);
+
+                    list.appendChild(li);
+                }
+            })
+            .catch(() => {
+                document.getElementById("links").textContent =
+                    "Unable to load links.";
+            });
+    </script>
+
+</body>
+</html>
